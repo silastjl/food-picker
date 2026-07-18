@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#d6482b">
+<title>What Shall We Eat? · Belle & Silas</title>
+<style>
+  :root{
+    --bg:#fbf5ec; --bg2:#f3e9d9; --surface:#ffffff; --ink:#2c2320; --muted:#8b7d70;
+    --line:#e9ddc9; --accent:#d6482b; --accent-d:#b53a20; --gold:#e2a13c; --olive:#6f7a52;
+    --shadow:0 6px 22px rgba(60,40,20,.10); --shadow-sm:0 2px 8px rgba(60,40,20,.08);
+    --r:16px; --r-sm:11px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 100% -10%, #f7ecd8 0%, rgba(247,236,216,0) 55%),
+      var(--bg);
+    color:var(--ink); line-height:1.45; -webkit-font-smoothing:antialiased;
+    min-height:100vh; padding-bottom:96px;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:0 16px}
+  /* Header */
+  header{padding:26px 0 8px;text-align:center}
+  .kicker{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(30px,7vw,44px);margin:6px 0 2px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  /* Decide button */
+  .decide{
+    display:block;width:100%;margin:18px 0 10px;border:0;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),#e0603b);color:#fff;
+    padding:18px 20px;border-radius:var(--r);font-size:19px;font-weight:750;letter-spacing:.01em;
+    box-shadow:0 10px 24px rgba(214,72,43,.32); transition:transform .08s ease, box-shadow .2s ease;
+  }
+  .decide:hover{box-shadow:0 12px 30px rgba(214,72,43,.4)}
+  .decide:active{transform:translateY(2px) scale(.995)}
+  .decide small{display:block;font-weight:500;font-size:12.5px;opacity:.92;letter-spacing:.02em;margin-top:2px}
+  /* Filter card */
+  .filters{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:14px 14px 6px;margin-bottom:14px}
+  .frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .flabel{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700;width:100%;margin:0 0 2px}
+  .chip{
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
+    padding:7px 13px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .12s ease;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--accent)}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip.price[aria-pressed="true"]{background:var(--olive);border-color:var(--olive)}
+  select,input[type=text],input[type=number],textarea{
+    font-family:inherit;font-size:14px;color:var(--ink);background:#fff;
+    border:1.5px solid var(--line);border-radius:var(--r-sm);padding:9px 11px;width:100%;
+  }
+  select{cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%238b7d70' stroke-width='2' fill='none' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+  .loc{flex:1 1 190px;min-width:160px}
+  .dist{flex:1 1 100%;display:flex;align-items:center;gap:10px}
+  .dist input[type=range]{flex:1;accent-color:var(--accent)}
+  .dist .val{font-weight:700;font-size:13.5px;min-width:64px;text-align:right}
+  details.cuisine{width:100%}
+  details.cuisine>summary{list-style:none;cursor:pointer;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:9px 12px;font-size:13.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  details.cuisine>summary::-webkit-details-marker{display:none}
+  details.cuisine>summary .cnt{color:var(--muted);font-weight:600;font-size:12.5px}
+  .cuisine-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 4px 4px}
+  @media(min-width:560px){.cuisine-grid{grid-template-columns:1fr 1fr 1fr}}
+  .cbx{display:flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer;color:var(--ink)}
+  .cbx input{accent-color:var(--accent);width:16px;height:16px}
+  .toggles{display:flex;gap:16px;flex-wrap:wrap;padding-top:2px;border-top:1px dashed var(--line);margin-top:2px}
+  .toggles .cbx{font-weight:600;color:var(--muted)}
+  .mini{background:none;border:0;color:var(--accent);font-weight:700;font-size:12.5px;cursor:pointer;padding:4px 2px}
+  /* Results */
+  .rhead{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 12px}
+  .rhead .count{font-weight:700;font-size:15px}
+  .rhead .count span{color:var(--accent)}
+  .rhead select{width:auto;font-size:12.5px;padding:6px 26px 6px 10px;border-radius:999px}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:14px 15px;position:relative;transition:box-shadow .15s ease,transform .15s ease}
+  .card:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+  .card.visited{opacity:.62}
+  .card h3{margin:0 34px 4px 0;font-size:17px;font-weight:750;letter-spacing:-.01em}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+  .tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bg2);color:#6b5c4d}
+  .tag.type{background:#f4e7dd;color:var(--accent-d)}
+  .tag.price{background:#eef0e3;color:var(--olive)}
+  .tag.dist{background:#eae4f2;color:#6a5a8c}
+  .sig{color:var(--muted);font-size:13.5px;margin:6px 0 10px;font-style:italic}
+  .cardact{display:flex;gap:8px;align-items:center}
+  .btn{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:5px;transition:all .12s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.map{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.map:hover{background:var(--accent-d);color:#fff}
+  .btn.on{background:var(--gold);border-color:var(--gold);color:#fff}
+  .iconbtn{position:absolute;top:12px;right:12px;border:0;background:none;cursor:pointer;font-size:20px;line-height:1;color:var(--line);padding:2px;transition:transform .1s, color .12s}
+  .iconbtn:hover{transform:scale(1.15)}
+  .iconbtn.fav{color:var(--accent)}
+  .heart{width:22px;height:22px;display:block}
+  .edit-link{margin-left:auto;font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer;text-decoration:underline}
+  .empty{text-align:center;color:var(--muted);padding:40px 16px;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r)}
+  /* Add button */
+  .fab{position:fixed;right:max(18px,calc(50% - 450px + 18px));bottom:22px;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:14px 20px;font-weight:750;font-size:15px;box-shadow:var(--shadow);cursor:pointer;z-index:30}
+  .fab:active{transform:translateY(1px)}
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(44,35,32,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .overlay.show{display:flex}
+  .modal{background:var(--surface);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+  .modal h2{margin:0 0 4px;font-family:Georgia,serif;font-size:22px}
+  .modal p.hint{margin:0 0 16px;color:var(--muted);font-size:13px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:5px}
+  .field .two{display:flex;gap:10px}
+  .modal-act{display:flex;gap:10px;margin-top:8px}
+  .modal-act .btn{flex:1;justify-content:center;padding:12px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:var(--accent-d);color:#fff}
+  .btn.ghost{color:var(--muted)}
+  .btn.danger{color:var(--accent);border-color:#f0cfc6}
+  /* Reveal */
+  .reveal{text-align:center;padding:10px 6px}
+  .reveal .lead{font-size:13px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700}
+  .reveal .name{font-family:Georgia,serif;font-size:clamp(26px,7vw,36px);font-weight:700;margin:14px 0 6px;min-height:1.2em;line-height:1.15}
+  .reveal.spinning .name{color:var(--muted)}
+  .reveal .name.pop{animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{0%{transform:scale(.7);opacity:.3}100%{transform:scale(1);opacity:1}}
+  .reveal .detail{color:var(--muted);font-size:14px;margin-bottom:4px;min-height:1.2em}
+  .reveal .rmeta{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 18px;min-height:24px}
+  .reveal .ract{display:flex;gap:9px;flex-wrap:wrap}
+  .reveal .ract .btn{flex:1;justify-content:center;padding:12px;min-width:120px}
+  .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;border-radius:2px}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+  /* Toast */
+  #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:80;box-shadow:var(--shadow)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Silas &amp; Belle</div>
+    <h1>What shall we eat?</h1>
+    <p class="sub" id="sub">Loading your spots…</p>
+  </header>
+
+  <button class="decide" id="decideBtn">Decide for us
+    <small>Pick a place at random from your filters</small>
+  </button>
+
+  <section class="filters">
+    <div class="frow">
+      <p class="flabel">Where are you?</p>
+      <select class="loc" id="locSelect" aria-label="Reference location"></select>
+      <button class="chip" id="gpsBtn" type="button">Use my location</button>
+      <div class="dist" id="distWrap" style="display:none">
+        <input type="range" id="distRange" min="0.5" max="15" step="0.5" value="3">
+        <span class="val" id="distVal">within 3 km</span>
+      </div>
+    </div>
+
+    <div class="frow">
+      <p class="flabel">Type</p>
+      <div id="typeChips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
+
+    <div class="frow">
+      <p class="flabel">Price</p>
+      <div id="priceChips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
+
+    <div class="frow">
+      <p class="flabel">Cuisine</p>
+      <details class="cuisine">
+        <summary><span>Any cuisine</span><span class="cnt" id="cuisineCnt"></span></summary>
+        <div class="cuisine-grid" id="cuisineGrid"></div>
+      </details>
+    </div>
+
+    <div class="frow toggles">
+      <label class="cbx"><input type="checkbox" id="favOnly"> Favourites only</label>
+      <label class="cbx"><input type="checkbox" id="hideVisited"> Hide recently visited</label>
+      <button class="mini" id="resetBtn" type="button" style="margin-left:auto">Reset filters</button>
+    </div>
+  </section>
+
+  <div class="rhead">
+    <div class="count"><span id="count">0</span> places match</div>
+    <select id="sortSel" aria-label="Sort">
+      <option value="auto">Sort: best order</option>
+      <option value="name">Sort: name A–Z</option>
+      <option value="price">Sort: price low–high</option>
+    </select>
+  </div>
+
+  <div class="grid" id="results"></div>
+
+  <footer>Tap the heart to save favourites · long-press nothing, just tap · your picks are saved on this device</footer>
+</div>
+
+<button class="fab" id="addFab">+ Add a place</button>
+
+<!-- Add / Edit modal -->
+<div class="overlay" id="editOverlay">
+  <div class="modal">
+    <h2 id="editTitle">Add a place</h2>
+    <p class="hint">Add your own finds — they join the random picker too.</p>
+    <div class="field"><label>Name</label><input type="text" id="f_name" placeholder="e.g. Our favourite prata spot"></div>
+    <div class="field two">
+      <div style="flex:1"><label>Area</label><input type="text" id="f_area" placeholder="e.g. Katong"></div>
+      <div style="flex:1"><label>Price</label>
+        <select id="f_price"><option value="$">$ · under 15/pax</option><option value="$$">$$ · 15–40/pax</option><option value="$$$">$$$ · 40+/pax</option></select>
+      </div>
+    </div>
+    <div class="field two">
+      <div style="flex:1"><label>Type</label>
+        <select id="f_type"><option>Cafe</option><option>Hawker</option><option>Restaurant</option><option>Bakery</option><option>Dessert</option></select>
+      </div>
+      <div style="flex:1"><label>Cuisine</label><input type="text" id="f_cuisine" placeholder="e.g. Thai"></div>
+    </div>
+    <div class="field"><label>Note / signature dish</label><input type="text" id="f_sig" placeholder="e.g. best boat noodles"></div>
+    <div class="field">
+      <label>Location (for distance)</label>
+      <button class="btn" id="f_gps" type="button" style="width:100%;justify-content:center">Use my current location</button>
+      <p class="hint" id="f_locNote" style="margin:6px 0 0">No location set — this place ignores the distance filter.</p>
+    </div>
+    <div class="modal-act">
+      <button class="btn danger" id="deleteBtn" type="button" style="display:none">Delete</button>
+      <button class="btn ghost" id="cancelEdit" type="button">Cancel</button>
+      <button class="btn primary" id="saveEdit" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reveal modal -->
+<div class="overlay" id="revealOverlay">
+  <div class="modal">
+    <div class="reveal" id="reveal">
+      <div class="lead">Tonight you're going to…</div>
+      <div class="name" id="rName">—</div>
+      <div class="detail" id="rDetail"></div>
+      <div class="rmeta" id="rMeta"></div>
+      <div class="ract">
+        <button class="btn map" id="rMap" type="button">Open in Maps</button>
+        <button class="btn" id="rAgain" type="button">Spin again</button>
+      </div>
+      <div class="ract" style="margin-top:9px">
+        <button class="btn" id="rVisited" type="button">Mark visited</button>
+        <button class="btn ghost" id="rClose" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ---------- Seed data (East Singapore) ---------- */
+const SEED = [
+  {name:"Guan Hoe Soon",area:"Joo Chiat",type:"Restaurant",cuisine:"Peranakan",price:"$$",sig:"Oldest Nyonya restaurant; ayam buah keluak",street:"200 Joo Chiat Road",lat:1.3103,lng:103.9012},
+  {name:"Baba Chews Bar & Eatery",area:"Katong",type:"Restaurant",cuisine:"Peranakan",price:"$$",sig:"Modern Peranakan in a 1928 police station",street:"86 East Coast Road",lat:1.3065,lng:103.9051},
+  {name:"328 Katong Laksa",area:"Katong",type:"Hawker",cuisine:"Peranakan",price:"$",sig:"Iconic spoon-only Katong laksa",street:"51 East Coast Road",lat:1.3068,lng:103.9045},
+  {name:"Chin Mee Chin Confectionery",area:"Katong",type:"Bakery",cuisine:"Local",price:"$",sig:"1925 kopitiam; charcoal kaya toast",street:"204 East Coast Road",lat:1.3052,lng:103.9052},
+  {name:"Kim Choo Kueh Chang",area:"Katong",type:"Bakery",cuisine:"Peranakan",price:"$",sig:"Nyonya dumplings & kueh since 1945",street:"109 East Coast Road",lat:1.3063,lng:103.9057},
+  {name:"Roland Restaurant",area:"Marine Parade",type:"Restaurant",cuisine:"Seafood",price:"$$$",sig:"Claims to have invented chilli crab",street:"89 Marine Parade Central",lat:1.3025,lng:103.9055},
+  {name:"Sin Hoi Sai Eating House",area:"Katong",type:"Restaurant",cuisine:"Chinese",price:"$$",sig:"Old-school zi char seafood till late",street:"187 East Coast Road",lat:1.3058,lng:103.9054},
+  {name:"Haig Road Market & Food Centre",area:"Joo Chiat",type:"Hawker",cuisine:"Malay",price:"$",sig:"Putu piring, satay, Malay hawker fare",street:"14 Haig Road",lat:1.3128,lng:103.8968},
+  {name:"Long Phung",area:"Joo Chiat",type:"Restaurant",cuisine:"Vietnamese",price:"$$",sig:"Beloved authentic pho & grilled pork",street:"159 Joo Chiat Road",lat:1.3092,lng:103.9012},
+  {name:"Common Man Coffee Roasters",area:"Joo Chiat",type:"Cafe",cuisine:"Coffee",price:"$$",sig:"Specialty coffee & hearty brunch",street:"185 Joo Chiat Road",lat:1.3098,lng:103.9011},
+  {name:"Merci Marcel",area:"Katong",type:"Cafe",cuisine:"French",price:"$$$",sig:"French bistro brunch, garden courtyard",street:"171 East Coast Road",lat:1.3060,lng:103.9052},
+  {name:"Two Men Bagel House",area:"Joo Chiat",type:"Cafe",cuisine:"Brunch",price:"$$",sig:"New York-style bagelwiches & coffee",street:"465 Joo Chiat Road",lat:1.3140,lng:103.9006},
+  {name:"Birds of Paradise Gelato",area:"Katong",type:"Dessert",cuisine:"Gelato",price:"$$",sig:"Botanical-inspired artisan gelato",street:"63 East Coast Road",lat:1.3067,lng:103.9048},
+  {name:"Plain Vanilla",area:"Katong",type:"Bakery",cuisine:"Brunch",price:"$$",sig:"Famous cupcakes, bakes & brunch",street:"199 East Coast Road",lat:1.3053,lng:103.9060},
+  {name:"Wan Mei Dessert",area:"Katong",type:"Dessert",cuisine:"Chinese",price:"$",sig:"Traditional Chinese desserts, black sesame",street:"11 East Coast Road",lat:1.3070,lng:103.9040},
+  {name:"Yummy Sarawak Kolo Mee",area:"Tampines",type:"Hawker",cuisine:"Chinese",price:"$",sig:"Michelin-listed Sarawak kolo mee",street:"Tampines Round Market",lat:1.3485,lng:103.9430},
+  {name:"Xing Ji Wanton Mee",area:"Tampines",type:"Hawker",cuisine:"Chinese",price:"$",sig:"40-year-old wanton mee",street:"Tampines Round Market",lat:1.3486,lng:103.9431},
+  {name:"Rajarani Thosai",area:"Tampines",type:"Hawker",cuisine:"Indian",price:"$",sig:"Crispy thosai, masala egg, appam",street:"Tampines Round Market",lat:1.3484,lng:103.9429},
+  {name:"Mommy Rendang",area:"Tampines",type:"Hawker",cuisine:"Malay",price:"$",sig:"24-hour nasi lemak & rendang",street:"Our Tampines Hub",lat:1.3530,lng:103.9410},
+  {name:"Sushi Zanmai",area:"Tampines",type:"Restaurant",cuisine:"Japanese",price:"$$",sig:"Huge sushi menu, spicy niku nabe",street:"Tampines Mall",lat:1.3525,lng:103.9445},
+  {name:"Captain Kim Korean BBQ & Hotpot",area:"Tampines",type:"Restaurant",cuisine:"Korean",price:"$$",sig:"Halal Korean BBQ & hotpot buffet",street:"Tampines Ave 5",lat:1.3520,lng:103.9440},
+  {name:"Kuan Zhai Alley",area:"Tampines",type:"Restaurant",cuisine:"Chinese",price:"$$",sig:"Sichuan comfort, claypot braised prawns",street:"Tampines Mall",lat:1.3526,lng:103.9446},
+  {name:"Craze Kitchen",area:"Tampines",type:"Restaurant",cuisine:"Western",price:"$$",sig:"Halal wagyu burgers & pasta",street:"201D Tampines Street 21",lat:1.3452,lng:103.9505},
+  {name:"Lola's Cafe",area:"Tampines",type:"Cafe",cuisine:"Brunch",price:"$$",sig:"All-day brunch, lamb shakshuka",street:"Tampines Mall",lat:1.3524,lng:103.9444},
+  {name:"Tiong Bahru Bakery",area:"Tampines",type:"Bakery",cuisine:"Coffee",price:"$$",sig:"Famous croissants & good coffee",street:"Tampines 1",lat:1.3540,lng:103.9435},
+  {name:"Hundred Acre Creamery",area:"Tampines",type:"Dessert",cuisine:"Dessert",price:"$",sig:"Handmade ice cream, mochi waffles",street:"824 Tampines Street 81",lat:1.3470,lng:103.9330},
+  {name:"108 Matcha Saro",area:"Tampines",type:"Dessert",cuisine:"Japanese",price:"$",sig:"Matcha warabi mochi, soft-serve parfait",street:"Tampines 1",lat:1.3541,lng:103.9436},
+  {name:"Bedok 85 (Fengshan) Food Centre",area:"Bedok",type:"Hawker",cuisine:"Chinese",price:"$",sig:"Bak chor mee, satay bee hoon",street:"85 Bedok North Street 4",lat:1.3305,lng:103.9340},
+  {name:"Bedok Interchange Hawker Centre",area:"Bedok",type:"Hawker",cuisine:"Chinese",price:"$",sig:"Michelin chwee kueh, mee rebus",street:"208B New Upper Changi Road",lat:1.3245,lng:103.9295},
+  {name:"Bedok 216 Market & Food Centre",area:"Bedok",type:"Hawker",cuisine:"Chinese",price:"$",sig:"Kway chap, prawn mee, cai png",street:"216 Bedok North Street 1",lat:1.3270,lng:103.9330},
+  {name:"The Coconut Club",area:"Siglap",type:"Restaurant",cuisine:"Malay",price:"$$",sig:"Bib Gourmand nasi lemak",street:"97 Frankel Avenue",lat:1.3160,lng:103.9205},
+  {name:"Dutch Colony Coffee Co.",area:"Siglap",type:"Cafe",cuisine:"Coffee",price:"$$",sig:"House-roasted beans, French toast",street:"113 Frankel Avenue",lat:1.3162,lng:103.9208},
+  {name:"Blu Kouzina",area:"Siglap",type:"Restaurant",cuisine:"Greek",price:"$$$",sig:"Authentic Greek meze, grilled seafood",street:"907 East Coast Road",lat:1.3125,lng:103.9230},
+  {name:"Springleaf Prata Place",area:"Siglap",type:"Restaurant",cuisine:"Indian",price:"$",sig:"Creative prata, murtabak, salted egg",street:"57B Jalan Tua Kong",lat:1.3175,lng:103.9245},
+  {name:"6 Letter Coffee",area:"Siglap",type:"Cafe",cuisine:"Brunch",price:"$$",sig:"All-day brunch, smoked duck rosti",street:"103 Frankel Avenue",lat:1.3161,lng:103.9206},
+  {name:"The Mango Tree",area:"Marine Parade",type:"Restaurant",cuisine:"Indian",price:"$$",sig:"Coastal Indian seafood, fish curry",street:"91 East Coast Road",lat:1.3055,lng:103.9080},
+  {name:"East Coast Lagoon Food Village",area:"East Coast",type:"Hawker",cuisine:"Seafood",price:"$",sig:"BBQ stingray, satay, char kway teow",street:"1220 East Coast Parkway",lat:1.3040,lng:103.9270},
+  {name:"Long Beach Seafood",area:"East Coast",type:"Restaurant",cuisine:"Seafood",price:"$$$",sig:"Original black pepper crab",street:"East Coast Park",lat:1.3010,lng:103.9280},
+  {name:"Drops Coffee Studio",area:"Joo Chiat",type:"Cafe",cuisine:"Coffee",price:"$$",sig:"Single-origin pour-overs, Geisha beans",street:"66 East Coast Road",lat:1.3067,lng:103.9047},
+  {name:"Craftsmen Specialty Coffee",area:"Siglap",type:"Cafe",cuisine:"Coffee",price:"$$",sig:"Butterscotch latte, s'mores waffles",street:"2 First Street",lat:1.3148,lng:103.9255},
+  {name:"Komunal",area:"Eunos",type:"Cafe",cuisine:"Coffee",price:"$$",sig:"Malaysian-bean coffee, homemade bakes",street:"116 Changi Road",lat:1.3195,lng:103.9040},
+  {name:"Baker & Cook",area:"Siglap",type:"Bakery",cuisine:"Brunch",price:"$$",sig:"Artisan sourdough & all-day brunch",street:"1 Swan Lake Avenue",lat:1.3130,lng:103.9250},
+  {name:"Brotherbird Bakehouse",area:"Tampines",type:"Bakery",cuisine:"Brunch",price:"$$",sig:"Croissants in 15+ flavours, mochi donuts",street:"10 Tampines Central 1",lat:1.3540,lng:103.9434},
+  {name:"Hay Gelato",area:"Katong",type:"Dessert",cuisine:"Gelato",price:"$$",sig:"Hay-infused artisanal gelato",street:"121 East Coast Road",lat:1.3062,lng:103.9060}
+];
+
+const AREA_PRESETS = [
+  {label:"Katong",lat:1.3060,lng:103.9050},
+  {label:"Joo Chiat",lat:1.3100,lng:103.9010},
+  {label:"Marine Parade",lat:1.3020,lng:103.9060},
+  {label:"Siglap / Frankel",lat:1.3160,lng:103.9205},
+  {label:"Bedok",lat:1.3270,lng:103.9310},
+  {label:"Tampines",lat:1.3520,lng:103.9440},
+  {label:"East Coast Park",lat:1.3020,lng:103.9270},
+  {label:"Eunos / Kembangan",lat:1.3195,lng:103.9040}
+];
+
+const TYPES = ["Cafe","Hawker","Restaurant","Bakery","Dessert"];
+const PRICES = ["$","$$","$$$"];
+const RECENT_DAYS = 14;
+
+/* ---------- Persistence (best-effort localStorage) ---------- */
+const KEY = "foodpicker.v1";
+let store = {custom:[], meta:{}, refKind:"anywhere", refIdx:0, maxKm:3, sort:"auto", filters:{type:[],price:[],cuisine:[],favOnly:false,hideVisited:false}};
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&typeof s==="object") store=Object.assign(store,s);}catch(e){}
+  store.custom=store.custom||[]; store.meta=store.meta||{};
+  store.filters=Object.assign({type:[],price:[],cuisine:[],favOnly:false,hideVisited:false},store.filters||{});
+}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){} }
+
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");}
+/* Build the working list from seed + custom, applying meta (edits/hidden). */
+function allPlaces(){
+  const out=[];
+  SEED.forEach(p=>{
+    const id="s-"+slug(p.name);
+    const m=store.meta[id]||{};
+    if(m.hidden) return;
+    out.push(Object.assign({},p,m.edits||{},{id,seed:true}));
+  });
+  store.custom.forEach(p=>{
+    const m=store.meta[p.id]||{};
+    if(m.hidden) return;
+    out.push(Object.assign({},p,m.edits||{},{id:p.id,seed:false}));
+  });
+  return out;
+}
+function metaOf(id){return store.meta[id]||(store.meta[id]={});}
+
+/* ---------- Geometry ---------- */
+function haversine(a,b,c,d){const R=6371,r=Math.PI/180;const dLat=(c-a)*r,dLng=(d-b)*r;const x=Math.sin(dLat/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dLng/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+let gpsLoc=null; // {lat,lng}
+function refLocation(){
+  if(store.refKind==="gps") return gpsLoc;
+  if(store.refKind==="area") return AREA_PRESETS[store.refIdx]||null;
+  return null; // anywhere
+}
+
+/* ---------- Filtering ---------- */
+function priceLevel(p){return (p||"$").length;}
+function isRecent(id){const m=store.meta[id];if(!m||!m.lastVisited)return false;return (Date.now()-new Date(m.lastVisited).getTime())<RECENT_DAYS*864e5;}
+function filtered(){
+  const f=store.filters, ref=refLocation();
+  let list=allPlaces().map(p=>{
+    let dist=null;
+    if(ref && p.lat!=null && p.lng!=null) dist=haversine(ref.lat,ref.lng,p.lat,p.lng);
+    return Object.assign({},p,{dist});
+  });
+  list=list.filter(p=>{
+    if(f.type.length && !f.type.includes(p.type)) return false;
+    if(f.price.length && !f.price.includes(p.price)) return false;
+    if(f.cuisine.length && !f.cuisine.includes(p.cuisine)) return false;
+    if(f.favOnly && !(store.meta[p.id]&&store.meta[p.id].fav)) return false;
+    if(f.hideVisited && isRecent(p.id)) return false;
+    if(ref && p.dist!=null && p.dist>store.maxKm) return false; // places w/o coords bypass distance
+    return true;
+  });
+  // sort
+  const s=store.sort;
+  if(s==="name") list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(s==="price") list.sort((a,b)=>priceLevel(a.price)-priceLevel(b.price)||a.name.localeCompare(b.name));
+  else { // auto: distance if available else area+name
+    if(ref) list.sort((a,b)=>(a.dist==null?1e9:a.dist)-(b.dist==null?1e9:b.dist));
+    else list.sort((a,b)=>a.area.localeCompare(b.area)||a.name.localeCompare(b.name));
+  }
+  return list;
+}
+
+/* ---------- Rendering ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function mapsUrl(p){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name+" "+(p.street||p.area)+" Singapore");}
+function heartSVG(on){return '<svg class="heart" viewBox="0 0 24 24" fill="'+(on?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.9 5 5.3 5c2 0 3.4 1.2 4.2 2.4C10.3 6.2 11.7 5 13.7 5 17.1 5 18.6 8.6 17 11.8 14.5 16.1 12 21 12 21z"/></svg>';}
+
+function buildChips(){
+  const tc=$("typeChips"); tc.innerHTML="";
+  TYPES.forEach(t=>{
+    const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;
+    b.setAttribute("aria-pressed", store.filters.type.includes(t));
+    b.onclick=()=>{toggleArr(store.filters.type,t);save();buildChips();render();};
+    tc.appendChild(b);
+  });
+  const pc=$("priceChips"); pc.innerHTML="";
+  PRICES.forEach(p=>{
+    const b=document.createElement("button");b.className="chip price";b.type="button";b.textContent=p;
+    b.setAttribute("aria-pressed", store.filters.price.includes(p));
+    b.onclick=()=>{toggleArr(store.filters.price,p);save();buildChips();render();};
+    pc.appendChild(b);
+  });
+  // cuisine grid
+  const cuisines=[...new Set(allPlaces().map(p=>p.cuisine))].sort();
+  const cg=$("cuisineGrid"); cg.innerHTML="";
+  cuisines.forEach(c=>{
+    const l=document.createElement("label");l.className="cbx";
+    l.innerHTML='<input type="checkbox" '+(store.filters.cuisine.includes(c)?"checked":"")+'> '+esc(c);
+    l.querySelector("input").onchange=()=>{toggleArr(store.filters.cuisine,c);save();updateCuisineSummary();render();};
+    cg.appendChild(l);
+  });
+  updateCuisineSummary();
+  $("favOnly").checked=store.filters.favOnly;
+  $("hideVisited").checked=store.filters.hideVisited;
+}
+function updateCuisineSummary(){
+  const n=store.filters.cuisine.length;
+  document.querySelector("details.cuisine summary span").textContent = n? n+" selected":"Any cuisine";
+  $("cuisineCnt").textContent = n? "tap to edit":"";
+}
+function toggleArr(arr,v){const i=arr.indexOf(v); if(i<0)arr.push(v); else arr.splice(i,1);}
+
+function buildLocSelect(){
+  const s=$("locSelect"); s.innerHTML="";
+  const opt=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;return o;};
+  s.appendChild(opt("anywhere","Anywhere · no distance filter"));
+  if(gpsLoc) s.appendChild(opt("gps","My current location"));
+  AREA_PRESETS.forEach((a,i)=>s.appendChild(opt("area:"+i,"Near "+a.label)));
+  s.value = store.refKind==="gps"?"gps": store.refKind==="area"?("area:"+store.refIdx):"anywhere";
+  $("distWrap").style.display = (store.refKind==="anywhere")?"none":"flex";
+  $("distRange").value=store.maxKm; $("distVal").textContent="within "+store.maxKm+" km";
+}
+
+function render(){
+  const list=filtered();
+  $("count").textContent=list.length;
+  const total=allPlaces().length;
+  $("sub").textContent=total+" spots in your East-side little black book";
+  const box=$("results"); box.innerHTML="";
+  if(!list.length){
+    box.innerHTML='<div class="empty">No spots match these filters.<br>Loosen a filter, or tap <b>+ Add a place</b> to grow the list.</div>';
+    return;
+  }
+  list.forEach(p=>{
+    const m=store.meta[p.id]||{};
+    const card=document.createElement("div");
+    card.className="card"+(isRecent(p.id)?" visited":"");
+    const dist = p.dist!=null? '<span class="tag dist">'+(p.dist<1? Math.round(p.dist*1000)+" m": p.dist.toFixed(1)+" km")+'</span>':"";
+    card.innerHTML=
+      '<button class="iconbtn'+(m.fav?" fav":"")+'" title="Favourite" data-fav="'+p.id+'">'+heartSVG(!!m.fav)+'</button>'+
+      '<h3>'+esc(p.name)+'</h3>'+
+      '<div class="meta"><span class="tag">'+esc(p.area)+'</span><span class="tag type">'+esc(p.type)+'</span><span class="tag">'+esc(p.cuisine)+'</span><span class="tag price">'+esc(p.price)+'</span>'+dist+'</div>'+
+      '<div class="sig">'+esc(p.sig||"")+'</div>'+
+      '<div class="cardact">'+
+        '<a class="btn map" href="'+mapsUrl(p)+'" target="_blank" rel="noopener">Maps</a>'+
+        '<button class="btn'+(m.visited?" on":"")+'" data-visit="'+p.id+'">'+(m.visited?"Visited":"Been here")+'</button>'+
+        (p.seed?'':'<button class="edit-link" data-edit="'+p.id+'">edit</button>')+
+      '</div>';
+    box.appendChild(card);
+  });
+  // wire actions
+  box.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const m=metaOf(b.dataset.fav);m.fav=!m.fav;save();render();});
+  box.querySelectorAll("[data-visit]").forEach(b=>b.onclick=()=>{const m=metaOf(b.dataset.visit);m.visited=!m.visited;m.lastVisited=m.visited?new Date().toISOString():null;save();render();});
+  box.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
+}
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* ---------- Decide + reveal ---------- */
+function confettiBurst(){
+  const colors=["#d6482b","#e2a13c","#6f7a52","#e0603b","#c9a24a"];
+  for(let i=0;i<48;i++){
+    const c=document.createElement("div");c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=colors[i%colors.length];
+    c.style.animation="fall "+(1.6+Math.random()*1.4)+"s linear forwards";
+    c.style.transform="rotate("+Math.random()*360+"deg)";
+    c.style.opacity=0.9;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3200);
+  }
+}
+let currentPick=null;
+function decide(){
+  const list=filtered();
+  if(!list.length){toast("No places match — loosen a filter first");return;}
+  const overlay=$("revealOverlay"); overlay.classList.add("show");
+  const reveal=$("reveal"), nameEl=$("rName"), detEl=$("rDetail"), metaEl=$("rMeta");
+  reveal.classList.add("spinning"); nameEl.classList.remove("pop");
+  detEl.textContent=""; metaEl.innerHTML="";
+  const pick=list[Math.floor(Math.random()*list.length)];
+  currentPick=pick;
+  // shuffle animation: cycle random names, decelerating
+  let t=60, elapsed=0, cap=1150;
+  (function tick(){
+    const r=list[Math.floor(Math.random()*list.length)];
+    nameEl.textContent=r.name;
+    elapsed+=t; t*=1.16;
+    if(elapsed<cap){ setTimeout(tick,t); }
+    else{ land(pick); }
+  })();
+}
+function land(p){
+  const reveal=$("reveal"), nameEl=$("rName");
+  reveal.classList.remove("spinning");
+  nameEl.textContent=p.name; nameEl.classList.remove("pop"); void nameEl.offsetWidth; nameEl.classList.add("pop");
+  $("rDetail").textContent=p.sig? p.sig : (p.area+" · "+p.cuisine);
+  const dist = p.dist!=null? '<span class="tag dist">'+(p.dist<1?Math.round(p.dist*1000)+" m":p.dist.toFixed(1)+" km")+'</span>':"";
+  $("rMeta").innerHTML='<span class="tag">'+esc(p.area)+'</span><span class="tag type">'+esc(p.type)+'</span><span class="tag price">'+esc(p.price)+'</span>'+dist;
+  $("rMap").onclick=()=>window.open(mapsUrl(p),"_blank","noopener");
+  $("rVisited").onclick=()=>{const m=metaOf(p.id);m.visited=true;m.lastVisited=new Date().toISOString();save();toast("Marked "+p.name+" as visited");render();};
+  confettiBurst();
+}
+
+/* ---------- Add / Edit ---------- */
+let editingId=null, editLoc=null;
+function openEdit(id){
+  editingId=id||null; editLoc=null;
+  const isNew=!id;
+  $("editTitle").textContent=isNew?"Add a place":"Edit place";
+  $("deleteBtn").style.display=isNew?"none":"inline-flex";
+  let p={name:"",area:"",type:"Cafe",cuisine:"",price:"$",sig:"",lat:null,lng:null};
+  if(id){const found=allPlaces().find(x=>x.id===id); if(found)p=found; editLoc=(p.lat!=null)?{lat:p.lat,lng:p.lng}:null;}
+  $("f_name").value=p.name; $("f_area").value=p.area; $("f_type").value=p.type;
+  $("f_cuisine").value=p.cuisine; $("f_price").value=p.price; $("f_sig").value=p.sig||"";
+  $("f_locNote").textContent = editLoc? "Location set — distance filter will work.":"No location set — this place ignores the distance filter.";
+  $("editOverlay").classList.add("show");
+}
+function saveEdit(){
+  const name=$("f_name").value.trim(); if(!name){toast("Give it a name first");return;}
+  const data={name, area:$("f_area").value.trim()||"Custom", type:$("f_type").value,
+    cuisine:$("f_cuisine").value.trim()||"Other", price:$("f_price").value, sig:$("f_sig").value.trim()};
+  if(editLoc){data.lat=editLoc.lat;data.lng=editLoc.lng;} else {data.lat=null;data.lng=null;}
+  if(editingId){
+    if(editingId.startsWith("s-")){ metaOf(editingId).edits=data; }
+    else { const c=store.custom.find(x=>x.id===editingId); if(c)Object.assign(c,data); }
+  } else {
+    data.id="c-"+slug(name)+"-"+Math.floor(Math.random()*1e4);
+    store.custom.push(data);
+  }
+  save(); $("editOverlay").classList.remove("show"); buildChips(); render(); toast("Saved");
+}
+function deletePlace(){
+  if(!editingId)return;
+  if(editingId.startsWith("s-")) metaOf(editingId).hidden=true; // hide seed (recoverable)
+  else store.custom=store.custom.filter(x=>x.id!==editingId);
+  save(); $("editOverlay").classList.remove("show"); buildChips(); render(); toast("Removed from your list");
+}
+
+/* ---------- Wire up ---------- */
+function initEvents(){
+  $("decideBtn").onclick=decide;
+  $("rAgain").onclick=decide;
+  $("rClose").onclick=()=>$("revealOverlay").classList.remove("show");
+  $("revealOverlay").onclick=e=>{if(e.target.id==="revealOverlay")$("revealOverlay").classList.remove("show");};
+
+  $("locSelect").onchange=e=>{
+    const v=e.target.value;
+    if(v==="anywhere"){store.refKind="anywhere";}
+    else if(v==="gps"){store.refKind="gps";}
+    else {store.refKind="area";store.refIdx=parseInt(v.split(":")[1],10);}
+    save(); buildLocSelect(); render();
+  };
+  $("gpsBtn").onclick=requestGPS;
+  $("distRange").oninput=e=>{store.maxKm=parseFloat(e.target.value);$("distVal").textContent="within "+store.maxKm+" km";save();render();};
+  $("sortSel").onchange=e=>{store.sort=e.target.value;save();render();};
+  $("sortSel").value=store.sort;
+  $("favOnly").onchange=e=>{store.filters.favOnly=e.target.checked;save();render();};
+  $("hideVisited").onchange=e=>{store.filters.hideVisited=e.target.checked;save();render();};
+  $("resetBtn").onclick=()=>{store.filters={type:[],price:[],cuisine:[],favOnly:false,hideVisited:false};store.refKind="anywhere";save();buildChips();buildLocSelect();render();toast("Filters cleared");};
+
+  $("addFab").onclick=()=>openEdit(null);
+  $("cancelEdit").onclick=()=>$("editOverlay").classList.remove("show");
+  $("saveEdit").onclick=saveEdit;
+  $("deleteBtn").onclick=deletePlace;
+  $("f_gps").onclick=()=>{
+    if(!navigator.geolocation){toast("Location not available");return;}
+    $("f_gps").textContent="Locating…";
+    navigator.geolocation.getCurrentPosition(pos=>{
+      editLoc={lat:pos.coords.latitude,lng:pos.coords.longitude};
+      $("f_locNote").textContent="Location set — distance filter will work.";
+      $("f_gps").textContent="Location set ✓";
+    },()=>{$("f_gps").textContent="Use my current location";toast("Couldn't get location");});
+  };
+  $("editOverlay").onclick=e=>{if(e.target.id==="editOverlay")$("editOverlay").classList.remove("show");};
+}
+function requestGPS(){
+  if(!navigator.geolocation){toast("Location not available on this device");return;}
+  $("gpsBtn").textContent="Locating…";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    gpsLoc={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    store.refKind="gps"; save();
+    $("gpsBtn").textContent="Use my location";
+    buildLocSelect(); render(); toast("Found you — showing nearest first");
+  },err=>{
+    $("gpsBtn").textContent="Use my location";
+    toast(err.code===1?"Location permission denied":"Couldn't get your location");
+  },{enableHighAccuracy:true,timeout:8000});
+}
+
+/* ---------- Boot ---------- */
+load(); initEvents(); buildChips(); buildLocSelect(); render();
+</script>
+</body>
+</html>
